@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Namjari: Online Land Mutation Service</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-root="">
+<main id="main">
+<section class="hero">
+  <svg class="map" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#c9a227" aria-hidden="true">
+    <path d="M60 220C90 90 260 40 400 90s220 190 80 260S30 350 60 220Z"/><path d="M95 220C120 105 265 62 395 108s200 170 70 232S58 330 95 220Z" opacity=".8"/><path d="M110 220c25-95 160-130 265-90s160 135 60 190-345 20-325-100Z" opacity=".7"/><path d="M140 220c22-75 140-105 235-72s140 110 52 156-308 12-287-84Z" opacity=".6"/><path d="M165 220c20-60 100-85 175-60s100 85 35 125-225 20-210-65Z" opacity=".5"/><path d="M195 220c14-42 76-62 135-42s76 66 26 96-170 12-161-54Z" opacity=".45"/><path d="M225 220c10-30 55-40 95-25s50 45 15 65-120 10-110-40Z" opacity=".4"/><path d="M0 120l190 50 60 230M190 170L420 0M330 200l270 60" stroke="#fff" stroke-dasharray="5 6" opacity=".5"/>
+  </svg>
+  <div class="container">
+    <div class="seal" id="seal"></div>
+    <h1>Mutate your land records online</h1>
+    <p>Apply for Namjari, pay the fee and follow your file from the Union Land Office to final approval. No account is needed.</p>
+    <div class="actions">
+      <a class="btn lg" href="citizen/apply.html">Apply for Mutation</a>
+      <button class="btn lg secondary" id="track">Track Application</button>
+    </div>
+    <div class="links">
+      <a class="btn secondary" href="auth/login.html">Staff Login</a>
+      <a class="btn secondary" href="auth/register-staff.html">Register as Staff</a>
+    </div>
+  </div>
+</section>
+<section class="trust" aria-label="Why e-Namjari">
+  <div class="container"><div class="grid">
+    <div class="pt"><span id="i1"></span><div><h3>Secure</h3><p>Staff sign in with their own accounts. Each office sees only its own files.</p></div></div>
+    <div class="pt"><span id="i2"></span><div><h3>Transparent</h3><p>Every step, office and remark is recorded in a visible timeline.</p></div></div>
+    <div class="pt"><span id="i3"></span><div><h3>Trackable</h3><p>Follow your file at any time with your Application ID and mobile number.</p></div></div>
+  </div></div>
+</section>
+
+<section class="section container" id="how">
+  <h2 class="sec">How it works</h2>
+  <div class="grid four">
+    <div class="card lift"><span class="step-no">1</span><h3>Apply and pay</h3><p>Enter land details, add documents and pay the simulated fee.</p></div>
+    <div class="card lift"><span class="step-no">2</span><h3>Union verification</h3><p>The Union Land Office checks documents and field records.</p></div>
+    <div class="card lift"><span class="step-no">3</span><h3>AC (Land) review</h3><p>Office staff review the file and forward it for a decision.</p></div>
+    <div class="card lift"><span class="step-no">4</span><h3>Approval</h3><p>The officer approves it and your certificate is ready to print.</p></div>
+  </div>
+</section>
+
+<section class="section container" id="documents" style="padding-top:0">
+  <h2 class="sec">Required documents</h2>
+  <div class="card"><ul id="doc-list"></ul><p class="muted">Inheritance also needs an heirship certificate, partition a partition deed, and government lease a lease order. Files must be PDF, JPG or PNG, up to 2 MB each.</p></div>
+</section>
+
+<section class="section container" id="faq" style="padding-top:0">
+  <h2 class="sec">Frequently asked questions</h2>
+  <details><summary>What is Namjari?</summary><p>It is the update of land ownership records after land changes hands.</p></details>
+  <details><summary>Do I need an account to apply?</summary><p>No. You get an Application ID after payment. Keep it with your mobile number to track the file.</p></details>
+  <details><summary>How much is the fee?</summary><p>This prototype assumes Tk 1,100. No real money is charged.</p></details>
+  <details><summary>What if my file is returned?</summary><p>Open Track Application, read the remarks, correct the application and resubmit it.</p></details>
+  <details><summary>Is my data sent anywhere?</summary><p>No. Everything stays in this browser. Please enter fake data only.</p></details>
+</section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById("seal").innerHTML = EMBLEM;
+  document.getElementById("i1").innerHTML = ICON.shield;
+  document.getElementById("i2").innerHTML = ICON.eye;
+  document.getElementById("i3").innerHTML = ICON.route;
+  document.getElementById("doc-list").innerHTML = BASE_DOCS.map(d => `<li>${d}</li>`).join("");
+  // Opens the tracking dialog that asks for the Application ID and the mobile number.
+  document.getElementById("track").onclick = () => {
+    const m = openModal("Track Application", `<form novalidate><div class="field"><label for="tid">Application ID <span class="req" aria-hidden="true">*</span></label><input id="tid" placeholder="ENJ-2026-000101" autocomplete="off"></div><div class="field"><label for="tmob">Mobile number <span class="req" aria-hidden="true">*</span></label><input id="tmob" inputmode="numeric" placeholder="01700000000" autocomplete="off"><span class="hint">Demo: 01700000000</span><span class="error" id="terr" aria-live="polite"></span></div><button class="btn">Track</button></form>`);
+    // Runs on the submit event.
+    m.el.querySelector("form").onsubmit = e => {
+      e.preventDefault();
+      const a = verifyTracking(m.el.querySelector("#tid").value, m.el.querySelector("#tmob").value);
+      if (!a) { m.el.querySelector("#terr").textContent = "No application found for these details"; return; }
+      markOk(a.id);
+      location.href = "citizen/track.html?id=" + encodeURIComponent(a.id);
+    };
+  };
+</script>
+</body>
+</html>
